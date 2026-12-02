@@ -1,7 +1,7 @@
 import { Client, Events, GatewayIntentBits } from "discord.js";
 import { initializeMoonlink, moonlink } from "@/api/moonlink.js";
 import { config } from "@/config.js";
-import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { loadPrefixCommands } from "@/handlers/commandRegistry.js";
 import { handlePrefixMessage } from "@/handlers/commandHandler.js";
 
@@ -21,7 +21,8 @@ const client = new Client({
   ],
 });
 
-const registry = await loadPrefixCommands(join(process.cwd(), "src", "commands"));
+const commandsDir = fileURLToPath(new URL("./commands", import.meta.url));
+const registry = await loadPrefixCommands(commandsDir);
 
 initializeMoonlink(client);
 
