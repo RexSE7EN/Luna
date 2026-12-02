@@ -1,8 +1,9 @@
 import { Client, Events, GatewayIntentBits } from "discord.js";
 import { initializeMoonlink, moonlink } from "@/api/moonlink.js";
 import { config } from "@/config.js";
-
-import { handlePrefixMessage } from "@/commands/commandHandler.js";
+import { join } from "node:path";
+import { loadPrefixCommands } from "@/handlers/commandRegistry.js";
+import { handlePrefixMessage } from "@/handlers/commandHandler.js";
 
 console.log(`Starting bot with prefix: ${config.prefix}`);
 
@@ -20,6 +21,8 @@ const client = new Client({
   ],
 });
 
+const registry = await loadPrefixCommands(join(process.cwd(), "src", "commands"));
+
 initializeMoonlink(client);
 
 moonlink.on("nodeReady", (node) => {
@@ -31,12 +34,12 @@ moonlink.on("nodeError", (node, error) => {
 });
 
 client.once(Events.ClientReady, (readyClient) => {
-  console.log(`Logged in as ${readyClient.user.tag}`);
+  console.log(`Logged in as ${readyClient.user.tag} (${registry.commands.size} commands loaded)`);
 });
 
 client.on(Events.MessageCreate, async (message) => {
   try {
-    await handlePrefixMessage(message);
+    await handlePrefixMessage(message, registry);
   } catch (err) {
     console.error("Error handling prefix command:", err);
     if (!message.author.bot && message.guild) {
