@@ -4,49 +4,62 @@ import { config } from "@/config.js";
 import { fileURLToPath } from "node:url";
 import { loadPrefixCommands } from "@/handlers/commandRegistry.js";
 import { handlePrefixMessage } from "@/handlers/commandHandler.js";
+import { LogLevel, LogSource } from "@/types/logType.js";
+import { log } from "@/handlers/logHandler.js";
 
-console.log(`Starting bot with prefix: ${config.prefix}`);
+async function main(): Promise<void> {
+  await log("Bot is starting..");
+  await log(`Bot prefix is set to: ${config.prefix}`, LogLevel.INFO);
 
-const token = process.env.DISCORD_TOKEN;
-if (!token) {
-  throw new Error("Missing DISCORD_TOKEN in environment variables.");
+  const token = process.env.DISCORD_TOKEN;
+  if (!token) {
+    await log("Missing DISCORD_TOKEN in environment variables.", LogLevel.ERROR);
+    process.exitCode = 1;
+    return;
+  }
+
+  const client = new Client({
+    intents: [
+      GatewayIntentBits.Guilds,
+      GatewayIntentBits.GuildMessages,
+      GatewayIntentBits.MessageContent,
+      GatewayIntentBits.GuildVoiceStates,
+    ],
+  });
+
+  const commandsDir = fileURLToPath(new URL("./commands", import.meta.url));
+  const registry = await loadPrefixCommands(commandsDir);
+
+  initializeMoonlink(client);
+
+  moonlink.on("nodeReady", (node) => {
+    log(`NodeLink ready: ${node.host}:${node.port}`, LogLevel.INFO, LogSource.MOONLINK);
+  });
+
+  moonlink.on("nodeError", (node, error) => {
+    log(`NodeLink error on ${node.host}:${node.port}: ${error}`, LogLevel.WARN, LogSource.MOONLINK);
+  });
+
+  client.once(Events.ClientReady, (readyClient) => {
+    log(`Logged in as ${readyClient.user.tag} (${registry.commands.size} commands loaded)`, LogLevel.INFO);
+  });
+
+  client.on(Events.MessageCreate, async (message) => {
+    try {
+      await handlePrefixMessage(message, registry);
+    } catch (err) {
+      log(`Error handling prefix command: ${err}`, LogLevel.ERROR);
+      if (!message.author.bot && message.guild) {
+        await message.reply("Something went wrong running that command.").catch(() => {});
+      }
+    }
+  });
+
+  await client.login(token);
 }
 
-const client = new Client({
-  intents: [
-    GatewayIntentBits.Guilds,
-    GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent,
-    GatewayIntentBits.GuildVoiceStates,
-  ],
+main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.stack ?? error.message : String(error);
+  log(`Bot startup failed: ${message}`, LogLevel.ERROR);
+  process.exitCode = 1;
 });
-
-const commandsDir = fileURLToPath(new URL("./commands", import.meta.url));
-const registry = await loadPrefixCommands(commandsDir);
-
-initializeMoonlink(client);
-
-moonlink.on("nodeReady", (node) => {
-  console.log(`NodeLink ready: ${node.host}:${node.port}`);
-});
-
-moonlink.on("nodeError", (node, error) => {
-  console.error(`NodeLink error on ${node.host}:${node.port}:`, error);
-});
-
-client.once(Events.ClientReady, (readyClient) => {
-  console.log(`Logged in as ${readyClient.user.tag} (${registry.commands.size} commands loaded)`);
-});
-
-client.on(Events.MessageCreate, async (message) => {
-  try {
-    await handlePrefixMessage(message, registry);
-  } catch (err) {
-    console.error("Error handling prefix command:", err);
-    if (!message.author.bot && message.guild) {
-      await message.reply("Something went wrong running that command.").catch(() => {});
-    }
-  }
-});
-
-await client.login(token);
