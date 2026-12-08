@@ -1,3 +1,5 @@
+import { log } from "@/handlers/logHandler.js";
+import { LogLevel, LogSource } from "@/types/logType.js";
 import type { Manager } from "moonlink.js";
 
 export interface PlayTrackInput {
@@ -82,7 +84,7 @@ export async function skipTrack(moonlink: Manager, guildId: string): Promise<str
     await Promise.resolve(player.skip());
     return "Skipped the current track.";
   } catch (err) {
-    console.error(`Failed to skip track in guild ${guildId}:`, err);
+    log(`Failed to skip track in guild ${guildId}:`, LogLevel.ERROR, LogSource.MOONLINK);
     return "Could not skip the current track.";
   }
 }

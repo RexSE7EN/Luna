@@ -3,6 +3,8 @@ import { readdir, stat } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { PrefixCommand, PrefixCommandContext } from "@/types/prefixCommand.js";
+import { log } from "@/handlers/logHandler.js";
+import { LogLevel } from "@/types/logType.js";
 
 export interface CommandRegistry {
   commands: Collection<string, PrefixCommand>;
@@ -58,7 +60,7 @@ export async function loadPrefixCommands(commandsDir: string): Promise<CommandRe
     const command = extractCommand(mod);
 
     if (!command?.name || typeof command.execute !== "function") {
-      console.warn(`[commandLoader] Skipped "${entry}" (missing command export with name and execute).`);
+      log(`[commandLoader] Skipped "${entry}" (missing command export with name and execute).`, LogLevel.WARN);
       continue;
     }
 
