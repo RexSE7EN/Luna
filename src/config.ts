@@ -7,8 +7,15 @@ export interface AppConfig {
   status_update_interval: number;
   statuses: { type: string; activity: string; text: string }[];
   owners: number[];
+  debug: boolean;
 }
 
-export const config: AppConfig = JSON.parse(
-  await readFile(new URL("../config.json", import.meta.url), "utf8")
-);
+const [configJson, packageJson] = await Promise.all([
+  readFile(new URL("../config.json", import.meta.url), "utf8"),
+  readFile(new URL("../package.json", import.meta.url), "utf8"),
+]);
+
+export const config: AppConfig = {
+  ...JSON.parse(configJson),
+  version: JSON.parse(packageJson).version,
+};

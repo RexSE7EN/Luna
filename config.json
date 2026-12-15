@@ -1,6 +1,5 @@
 {
     "prefix": "ln?",
-    "version": "0.0.1",
     "status_update_interval": 7.0,
     "statuses": [
       {
@@ -26,5 +25,6 @@
     ],
     "owners": [
         379246165268627458
-    ]
+    ],
+    "debug": false
 }

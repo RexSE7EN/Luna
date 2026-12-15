@@ -6,11 +6,14 @@ import { loadPrefixCommands } from "@/handlers/commandRegistry.js";
 import { handlePrefixMessage } from "@/handlers/commandHandler.js";
 import { LogLevel, LogSource } from "@/types/logType.js";
 import { log } from "@/handlers/logHandler.js";
+import { redactString } from "@/utils/privacy.js";
 
 async function main(): Promise<void> {
   await log("Bot is starting..");
-  await log(`Bot prefix is set to: ${config.prefix}`, LogLevel.INFO);
-
+  await log(`Bot version: ${config.version}`, LogLevel.INFO);
+  await log(`Bot prefix: ${config.prefix}`, LogLevel.INFO);
+  await log(`Debug mode: ${config.debug}`, LogLevel.INFO);
+  
   const token = process.env.DISCORD_TOKEN;
   if (!token) {
     await log("Missing DISCORD_TOKEN in environment variables.", LogLevel.ERROR);
@@ -33,11 +36,11 @@ async function main(): Promise<void> {
   initializeMoonlink(client);
 
   moonlink.on("nodeReady", (node) => {
-    log(`NodeLink ready: ${node.host}:${node.port}`, LogLevel.INFO, LogSource.MOONLINK);
+    log(`NodeLink ready: ${redactString(node.host)}:${node.port}`, LogLevel.INFO, LogSource.MOONLINK);
   });
 
   moonlink.on("nodeError", (node, error) => {
-    log(`NodeLink error on ${node.host}:${node.port}: ${error}`, LogLevel.WARN, LogSource.MOONLINK);
+    log(`NodeLink error on ${redactString(node.host)}:${node.port}: ${error}`, LogLevel.WARN, LogSource.MOONLINK);
   });
 
   client.once(Events.ClientReady, (readyClient) => {
@@ -59,7 +62,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  const message = error instanceof Error ? error.stack ?? error.message : String(error);
-  log(`Bot startup failed: ${message}`, LogLevel.ERROR);
+  log(`Bot startup failed. Please check your bot config.`, LogLevel.ERROR, LogSource.BOT, error);
   process.exitCode = 1;
 });
