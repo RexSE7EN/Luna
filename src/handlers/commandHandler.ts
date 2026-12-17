@@ -1,7 +1,7 @@
 import type { Message } from "discord.js";
 import { config } from "@/config.js";
 import type { CommandRegistry } from "@/handlers/commandRegistry.js";
-import { LogLevel } from "@/types/logType.js";
+import { LogLevel, LogSource } from "@/types/logType.js";
 import { log } from "@/handlers/logHandler.js";
 
 const botPrefix = config.prefix?.trim() || "ln?";
@@ -29,7 +29,7 @@ export async function handlePrefixMessage(message: Message, registry: CommandReg
   try {
     await command.execute({ message }, args);
   } catch (error) {
-    await log(`Error executing command "${command.name}": ${error}`, LogLevel.ERROR);
+    await log(`Error executing command "${command.name}"`, LogLevel.ERROR, LogSource.BOT, error);
     await message.reply("An error occurred while executing the command.");
   }
 }
