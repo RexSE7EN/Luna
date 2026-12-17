@@ -3,7 +3,7 @@ import type { PrefixCommand } from "@/types/prefixCommand.js";
 
 export const pingCommand: PrefixCommand = {
   name: "ping",
-  description: "Check the bot's latency and the status of the audio nodes.",
+  description: "Check the bot's latency.",
 
   async execute({ message }): Promise<void> {
 

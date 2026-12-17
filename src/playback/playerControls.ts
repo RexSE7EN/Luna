@@ -88,3 +88,56 @@ export async function skipTrack(moonlink: Manager, guildId: string): Promise<str
     return "Could not skip the current track.";
   }
 }
+
+export async function pausePlayback(moonlink: Manager, guildId: string): Promise<string> {
+  const player = moonlink.players.get(guildId);
+  if (!player || (!player.playing && !player.paused)) {
+    return "Nothing is currently playing.";
+  }
+  
+  if (player.paused) {
+    return "Playback is already paused.";
+  }
+  await Promise.resolve(player.pause());
+  return "Playback paused.";
+}
+
+export async function resumePlayback(moonlink: Manager, guildId: string): Promise<string> {
+  const player = moonlink.players.get(guildId);
+  if (!player || (!player.playing && !player.paused)) {
+    return "Nothing is currently playing.";
+  }
+  
+  if (!player.paused) {
+    return "Playback is already playing.";
+  }
+  await Promise.resolve(player.resume());
+  return "Playback resumed.";
+}
+
+export async function setLoop(moonlink: Manager, guildId: string, loopMode: string): Promise<string> {
+  const player = moonlink.players.get(guildId);
+  if (!player) {
+    return "There is no active player in this server.";
+  }
+
+  switch (loopMode) {
+    case "track":
+      player.setLoop("track");
+      return "Looping the current track.";
+    case "queue":
+      player.setLoop("queue");
+      return "Looping the entire queue.";
+    case "off":
+      player.setLoop("off");
+      return "Looping disabled.";
+    default:
+      return "Invalid loop mode. Use 'track', 'queue', or 'off'.";
+  }
+}
+
+export async function getLyrics(moonlink: Manager, guildId: string, query?: string): Promise<string> {
+  // Placeholder implementation for fetching lyrics
+  // In a real implementation, you would call an external API to fetch lyrics based on the query
+  return `Lyrics for **${query}** are not available at the moment.`;
+}

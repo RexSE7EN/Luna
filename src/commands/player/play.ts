@@ -7,7 +7,7 @@ export const playCommand: PrefixCommand = {
   description: "Search and play a track or playlist.",
   aliases: ["p"],
 
-  async execute({ message }, args): Promise<void> {
+  async execute({ message, args }): Promise<void> {
     if (!message.guild || !message.channelId) return;
 
     const voiceChannel = message.member?.voice.channel;

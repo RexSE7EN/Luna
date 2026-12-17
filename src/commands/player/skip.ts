@@ -8,10 +8,7 @@ export const skipCommand: PrefixCommand = {
   aliases: ["s"],
 
   async execute({ message }): Promise<void> {
-    if (!message.guild) {
-      await message.reply("This command can only be used inside a server.");
-      return;
-    }
+    if (!message.guild) return;
 
     const status = await skipTrack(moonlink, message.guild.id);
     await message.reply(status);
