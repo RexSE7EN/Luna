@@ -40,7 +40,13 @@ async function main(): Promise<void> {
   });
 
   moonlink.on("nodeError", (node, error) => {
-    log(`NodeLink error on ${redactString(node.host)}:${node.port}: ${error}`, LogLevel.WARN, LogSource.MOONLINK);
+    const redactedHost = redactString(node.host);
+    const errorText = String(error);
+    const sanitizedError = node.host
+      ? errorText.replaceAll(node.host, redactedHost)
+      : errorText;
+
+    log(`NodeLink error on ${redactedHost}:${node.port}: ${sanitizedError}`, LogLevel.WARN, LogSource.MOONLINK);
   });
 
   client.once(Events.ClientReady, (readyClient) => {

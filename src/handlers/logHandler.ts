@@ -1,6 +1,7 @@
 import * as winston from "winston";
 import DailyRotateFile from "winston-daily-rotate-file";
 import { Log, LogLevel, LogSource } from "@/types/logType.js";
+import { config } from "@/config.js";
 
 const fileTransport = new DailyRotateFile({
   dirname: "logs",
@@ -24,7 +25,11 @@ export const logger = winston.createLogger({
   ],
 });
 
-const debugMode = process.env.DEBUG_MODE?.toLowerCase() === "true";
+logger.on("error", (error) => {
+  console.error("Logger error:", error);
+});
+
+const debugMode = config.debug;;
 
 export async function log(
   message: Log["message"],
