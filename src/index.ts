@@ -57,7 +57,7 @@ async function main(): Promise<void> {
     try {
       await handlePrefixMessage(message, registry);
     } catch (err) {
-      log(`Error handling prefix command: ${err}`, LogLevel.ERROR);
+      log(`Error handling prefix command`, LogLevel.ERROR, LogSource.BOT, err);
       if (!message.author.bot && message.guild) {
         await message.reply("Something went wrong running that command.").catch(() => {});
       }
